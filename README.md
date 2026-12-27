@@ -1,143 +1,91 @@
-# 🎮 FPS Game Analytics & Winner Prediction
+# FPS Game Analytics
 
-This project offers a complete toolkit for analyzing competitive FPS game data. It features an exploratory data analysis (EDA) dashboard to visualize player and team statistics, alongside a machine learning-powered application to predict match outcomes.
+Two Streamlit dashboards built from the statistics of 277 players on 60 teams. One explores the data. The other picks a winner between two teams.
 
----
+**The winner prediction uses simulated matches, not real ones.** The data has player statistics but no match results, so we made up a rule to decide who wins. The models learn that rule. They don't show who would win a real game.
 
-## 🚀 Key Features
+A four-person student project, July 2025.
 
-- **EDA Dashboard**: An interactive interface to explore various game statistics.
-  - Displays the top 10 teams by average ACS (Average Combat Score).
-  - Visualizes the ACS distribution for all players.
-  - Includes a correlation heatmap for all numerical stats.
-  - Shows a leaderboard of top players by K/D ratio.
-- **Winner Prediction Dashboard**: A tool to predict the winner between two teams using a choice of four different machine learning models.
-  - Allows selection from Random Forest, Naive Bayes, SVM, and Gradient Boosting models.
-  - Displays the selected model's accuracy and confidence scores for its prediction.
-- **Data Processing & Training**: Includes scripts to process raw data and train the machine learning models from scratch.
+## The dashboards
 
----
+**Player statistics** (`apps/dashboard.py`)
+- Top 10 teams by average combat score (ACS)
+- How combat scores are spread across players
+- How the statistics relate to each other
+- Top 10 players by kill/death ratio
 
-## 📂 Project Structure
+**Winner prediction** (`apps/dashboard2.py`)
+- Pick two teams and one of four models
+- See the predicted winner and the model's confidence
 
+## How the prediction works
+
+1. Average each team's combat score (ACS), damage per round (ADR), kill/death ratio and kill participation.
+2. Pair every team with every other team, which gives 1,770 made-up matches.
+3. Call the team with the higher ACS + ADR the winner.
+4. Train four models to predict that winner from the two teams' averages.
+
+ACS and ADR are also given to the models, so the answer can be worked out directly from their inputs. High accuracy is expected here. It means a model copied the rule well.
+
+| Model | Matches the rule | On teams it never saw |
+|---|---|---|
+| Random Forest | 98% | 96% |
+| SVM | 98% | 95% |
+| Gradient Boosting | 98% | 95% |
+| Naive Bayes | 88% | 75% (varies from 42% to 92%) |
+
+The first column uses 354 held-out matches, but every team in them also appears in training. The second holds out 12 teams completely and averages five random draws. Always guessing the more common result gets 55% on the 354 matches.
+
+This README used to list 91%, 89%, 84% and 78%. Rerunning the training script and testing the saved models both give the numbers above, so the old ones have been replaced. The winner dashboard still shows the old ones.
+
+## Run it
+
+Tested with Python 3.12 on Windows.
+
+```bash
+git clone https://github.com/arya20072004/fps_game_analysis.git
+cd fps_game_analysis
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt scikit-learn==1.6.1
 ```
 
-├── .gitignore
-├── README.md
-├── requirements.txt
-├── data
-│ ├── FPS_Game_Cleaned.csv
-│ └── VRLMaster_cleaned.csv
-├── models
-│ ├── gradient_boost_model.pkl
-│ ├── naive_bayes_model.pkl
-│ ├── random_forest_model.pkl
-│ └── svm_model.pkl
-├── scripts
-│ ├── FPSgame.py
-│ └── train_winmod.py
-└── apps
-├── dashboard.py
-└── dashboard2.py
+The saved models need scikit-learn 1.6.1. Two of them don't load in the newest version.
 
+**Fix the file paths first.** In `apps/dashboard.py`, `apps/dashboard2.py` and `scripts/train_winmod.py`, change `/data/` to `data/` and `/models/` to `models/`. Without this, they look in the wrong folder and stop with an error.
+
+Then run these from the project folder:
+
+```bash
+streamlit run apps/dashboard.py       # player statistics
+streamlit run apps/dashboard2.py      # winner prediction
+python scripts/train_winmod.py        # retrain the four models (optional)
 ```
 
----
+## Known limits
 
-## 🤖 Machine Learning Models
+- **No real match results.** A useful predictor would need them.
+- **Swapping the two teams can change the predicted winner.** Naive Bayes did this in 34% of the 300 pairs we checked, and the other models in 1% to 5%.
+- **The raw data isn't here.** `scripts/FPSgame.py` shows how it was cleaned, but it can't be rerun without the original file.
+- **The data's source isn't recorded** in this repo.
 
-The prediction dashboard uses four machine learning models. Their accuracy, as evaluated on the test set, is listed below:
+## Files
 
-| Model              | Accuracy |
-|-------------------|----------|
-| Gradient Boosting | 91.00%   |
-| Random Forest     | 89.00%   |
-| SVM               | 84.00%   |
-| Naive Bayes       | 78.00%   |
+| Path | What it is |
+|---|---|
+| `apps/` | The two dashboards |
+| `apps/individual_predictors/` | Earlier versions, one per model |
+| `data/` | Cleaned player statistics |
+| `models/` | Saved models |
+| `scripts/` | Data cleaning and model training |
 
----
+## Team
 
-## 🛠️ Installation
+- Arya Borhade ([@arya20072004](https://github.com/arya20072004))
+- Abhir Bengali ([@Plasma008](https://github.com/Plasma008))
+- Aarya Yadav ([@Aarya2304](https://github.com/Aarya2304))
+- Tirth Upadhyay ([@Tirth-Upadhyay](https://github.com/Tirth-Upadhyay))
 
-1. **Clone the repository:**
-   ```bash
-   git clone (https://github.com/arya20072004/fps_game_analysis.git)
-   cd fps_game_analysis
-   ```
+## Built with
 
-2. **Install dependencies:**
-
-   Ensure you have Python 3.8+ installed. Then, install the required packages using the `requirements.txt` file:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
----
-
-## 🏃‍♀️ Usage
-
-Follow the steps below to run the data pipeline and launch the applications.
-
-### 1. Data Processing and Model Training (Optional)
-
-If you wish to re-process the data or re-train the models, run the scripts from the `scripts/` directory:
-
-- **To process the raw data:**
-  ```bash
-  python scripts/FPSgame.py
-  ```
-
-- **To train the ML models:**
-  This will generate the `.pkl` files and save them in the `models/` directory.
-
-  ```bash
-  python scripts/train_winmod.py
-  ```
-
-### 2. Running the Dashboards
-
-The main applications are located in the `apps/` directory.
-
-- **To launch the EDA Dashboard:**
-  ```bash
-  streamlit run apps/dashboard.py
-  ```
-
-- **To launch the Winner Prediction Dashboard:**
-  ```bash
-  streamlit run apps/dashboard2.py
-  ```
-
-Once an application is running, open your web browser and navigate to the local URL provided by Streamlit (e.g., `http://localhost:8501`).
-
----
-
-## 📌 Notes
-
-- Make sure all datasets (`.csv`) and model files (`.pkl`) are present in their respective directories.
-- Modify the scripts as needed if you're using a different dataset schema or adding features.
-- This project is designed for demonstration and learning purposes but can be extended further with real-time match data, player tracking, or deeper analytics.
-
----
-
-## ✍️ Authors & Contributors
-
-This project was brought to life by the following amazing people. A huge thank you to everyone for their hard work and dedication!
-
-| Name           | GitHub Profile                              |
-| :------------- | :------------------------------------------ | 
-| **Arya Borhade** | [@arya20072004](https://github.com/arya20072004)        |
-| **Abhir Bengali** | [@Plasma008](https://github.com/Plasma008)        |
-| **Aarya Yadav** | [@Aarya2304](https://github.com/Aarya2304)        |
-| **Tirth Upadhyay** | [@Tirth-Upadhyay](https://github.com/Tirth-Upadhyay)      |
-
-_Special thanks to everyone who provided feedback during development._
-
----
-
-## 📧 Contact
-
-For suggestions or queries, feel free to reach out via [GitHub Issues](https://github.com/your-username/your-repo-name/issues).
-
----
+Python, pandas, scikit-learn, Streamlit, seaborn, Matplotlib
