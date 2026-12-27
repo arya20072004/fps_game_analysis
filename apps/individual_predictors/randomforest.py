@@ -4,9 +4,12 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 import pickle
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
 
 # Step 1: Load Cleaned Dataset
-df = pd.read_csv("VRLMaster_cleaned.csv")
+df = pd.read_csv(ROOT / "data" / "VRLMaster_cleaned.csv")
 
 # Step 2: Create Team-level Features
 team_stats = df.groupby("Team")[["ACS", "ADR", "K_D", "Kill_Participation"]].mean().reset_index()
@@ -46,5 +49,5 @@ accuracy = accuracy_score(y_test, y_pred)
 print(f"Model Accuracy: {accuracy:.2f}")
 
 # Step 7: Save Model
-pickle.dump(model, open("winner_model.pkl", "wb"))
+pickle.dump(model, open(ROOT / "models" / "winner_model.pkl", "wb"))
 print("✅ Model saved as 'winner_model.pkl'")

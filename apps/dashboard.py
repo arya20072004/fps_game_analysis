@@ -2,9 +2,12 @@ import streamlit as st
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 # Load cleaned dataset
-df = pd.read_csv("/data/VRLMaster_cleaned.csv")
+df = pd.read_csv(ROOT / "data" / "VRLMaster_cleaned.csv")
 
 st.title("🎮 FPS Game Data Dashboard")
 

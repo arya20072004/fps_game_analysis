@@ -36,7 +36,7 @@ ACS and ADR are also given to the models, so the answer can be worked out direct
 
 The first column uses 354 held-out matches, but every team in them also appears in training. The second holds out 12 teams completely and averages five random draws. Always guessing the more common result gets 55% on the 354 matches.
 
-This README used to list 91%, 89%, 84% and 78%. Rerunning the training script and testing the saved models both give the numbers above, so the old ones have been replaced. The winner dashboard still shows the old ones.
+This README used to list 91%, 89%, 84% and 78%. Rerunning the training script and testing the saved models both give the numbers above, so the old ones have been replaced.
 
 ## Run it
 
@@ -47,14 +47,12 @@ git clone https://github.com/arya20072004/fps_game_analysis.git
 cd fps_game_analysis
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt scikit-learn==1.6.1
+pip install -r requirements.txt
 ```
 
-The saved models need scikit-learn 1.6.1. Two of them don't load in the newest version.
+The saved models need scikit-learn 1.6.1, which `requirements.txt` installs. Two of them don't load in newer versions.
 
-**Fix the file paths first.** In `apps/dashboard.py`, `apps/dashboard2.py` and `scripts/train_winmod.py`, change `/data/` to `data/` and `/models/` to `models/`. Without this, they look in the wrong folder and stop with an error.
-
-Then run these from the project folder:
+Then start a dashboard, or retrain the models:
 
 ```bash
 streamlit run apps/dashboard.py       # player statistics
