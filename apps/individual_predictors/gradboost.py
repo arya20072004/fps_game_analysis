@@ -1,12 +1,15 @@
 import streamlit as st
 import pandas as pd
 import pickle
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
 
 # Load model and team stats
-with open("gradient_boost_model.pkl", "rb") as f:
+with open(ROOT / "models" / "gradient_boost_model.pkl", "rb") as f:
     model = pickle.load(f)
 
-df = pd.read_csv("VRLMaster_cleaned.csv")
+df = pd.read_csv(ROOT / "data" / "VRLMaster_cleaned.csv")
 team_stats = df.groupby("Team")[["ACS", "ADR", "K_D", "Kill_Participation"]].mean()
 teams = team_stats.index.tolist()
 

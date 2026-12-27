@@ -9,10 +9,13 @@ from sklearn.svm import SVC
 from sklearn.metrics import accuracy_score
 import pickle
 import warnings
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 warnings.filterwarnings("ignore")
 
 # Load data
-df = pd.read_csv("/data/VRLMaster_cleaned.csv")
+df = pd.read_csv(ROOT / "data" / "VRLMaster_cleaned.csv")
 
 # Preprocess
 team_stats = df.groupby("Team")[["ACS", "ADR", "K_D", "Kill_Participation"]].mean()
@@ -55,5 +58,5 @@ for name, model in models.items():
     acc = accuracy_score(y_test, y_pred)
     print(f"{name} Accuracy: {acc:.2f}")
 
-    with open(f"/models/{name}_model.pkl", "wb") as f:
+    with open(ROOT / "models" / f"{name}_model.pkl", "wb") as f:
         pickle.dump(model, f)
