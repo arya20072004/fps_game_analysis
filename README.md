@@ -87,3 +87,7 @@ python scripts/train_winmod.py        # retrain the four models (optional)
 ## Built with
 
 Python, pandas, scikit-learn, Streamlit, seaborn, Matplotlib
+
+## License
+
+The code is under the [MIT License](LICENSE). It does not cover the player data in `data/`, because we have no record of where that came from.
